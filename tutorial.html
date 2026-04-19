@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SwiftLearn – Tutorials</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto+Mono:wght@400;500&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/tutorial.css" />
+</head>
+<body class="tut-body">
+
+  <!-- ── App bar ── -->
+  <header class="tut-appbar">
+    <div class="tut-appbar-left">
+      <button class="tut-menu-btn" onclick="toggleTutSidebar()" title="Toggle menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+      <a href="index.html" class="tut-logo">
+        <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" class="tut-logo-icon">
+          <rect width="32" height="32" rx="7" fill="#F05138"/>
+          <path d="M25.6 20.1c.1-.2.2-.4.3-.6.9-2.2.3-4.9-1.4-6.7.5 1.7.3 3.5-.7 4.9-2.4-4.6-5.4-8-8.8-10.5 2.7 3 4.1 7.3 3.1 11.1-.1.2-.1.4-.2.6-.1-.1-.2-.1-.3-.2-1.6-1.3-3.4-3.2-4.7-5.5-.7 1.8-.7 3.8 0 5.6.9 2.1 2.6 3.7 4.6 4.5-1.3.7-2.7 1-4.2.9-1.3-.2-2.5-.6-3.5-1.4 1.3 1.7 3.2 2.9 5.3 3.2 2.6.4 5.3-.6 7-2.6.2-.2.3-.4.4-.6 1.1-.2 2.1-.6 2.9-1.3z" fill="white"/>
+        </svg>
+        <span>Swift<b>Learn</b></span>
+      </a>
+    </div>
+
+    <div class="tut-search-bar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tut-search-icon">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input id="tutSearch" type="text" placeholder="Search tutorials…" oninput="filterLessons(this.value)" />
+    </div>
+
+    <div class="tut-appbar-right">
+      <a href="playground.html" class="tut-appbar-btn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Playground
+      </a>
+    </div>
+  </header>
+
+  <div class="tut-layout">
+
+    <!-- ── Sidebar ── -->
+    <nav class="tut-sidebar" id="tutSidebar">
+      <div class="tut-sidebar-inner">
+        <div class="tut-sidebar-section">
+          <div class="tut-sidebar-group-label">Getting Started</div>
+          <a class="tut-lesson-link active" href="#" onclick="showLesson('intro', this)">Introduction to Swift</a>
+          <a class="tut-lesson-link" href="#" onclick="showLesson('variables', this)">Variables &amp; Constants</a>
+          <a class="tut-lesson-link" href="#" onclick="showLesson('types', this)">Data Types</a>
+          <a class="tut-lesson-link" href="#" onclick="showLesson('strings', this)">Strings</a>
+          <a class="tut-lesson-link" href="#" onclick="showLesson('optionals', this)">Optionals</a>
+        </div>
+        <div class="tut-sidebar-section">
+          <div class="tut-sidebar-group-label">Control Flow</div>
+          <a class="tut-lesson-link" href="#" onclick="showLesson('ifelse', this)">If / Else</a>
+          <a class="tut-lesson-link" href="#" onclick="showLesson('switch', this)">Switch</a>
+          <a class="tut-lesson-link" href="#" onclick="showLesson('loops', this)">Loops</a>
+        </div>
+        <div class="tut-sidebar-section">
+          <div class="tut-sidebar-group-label">Functions & Closures</div>
+          <a class="tut-lesson-link" href="#" onclick="showLesson('functions', this)">Functions</a>
+          <a class="tut-lesson-link" href="#" onclick="showLesson('closures', this)">Closures</a>
+        </div>
+        <div class="tut-sidebar-section">
+          <div class="tut-sidebar-group-label">Object-Oriented</div>
+          <a class="tut-lesson-link" href="#" onclick="showLesson('structs', this)">Structs</a>
+          <a class="tut-lesson-link" href="#" onclick="showLesson('classes', this)">Classes</a>
+          <a class="tut-lesson-link" href="#" onclick="showLesson('enums', this)">Enums</a>
+          <a class="tut-lesson-link" href="#" onclick="showLesson('protocols', this)">Protocols</a>
+          <a class="tut-lesson-link" href="#" onclick="showLesson('extensions', this)">Extensions</a>
+        </div>
+        <div class="tut-sidebar-section">
+          <div class="tut-sidebar-group-label">Collections</div>
+          <a class="tut-lesson-link" href="#" onclick="showLesson('arrays', this)">Arrays</a>
+          <a class="tut-lesson-link" href="#" onclick="showLesson('dictionaries', this)">Dictionaries</a>
+          <a class="tut-lesson-link" href="#" onclick="showLesson('sets', this)">Sets</a>
+        </div>
+        <div class="tut-sidebar-section">
+          <div class="tut-sidebar-group-label">Advanced</div>
+          <a class="tut-lesson-link" href="#" onclick="showLesson('generics', this)">Generics</a>
+          <a class="tut-lesson-link" href="#" onclick="showLesson('error', this)">Error Handling</a>
+          <a class="tut-lesson-link" href="#" onclick="showLesson('async', this)">Async / Await</a>
+          <a class="tut-lesson-link" href="#" onclick="showLesson('memory', this)">Memory &amp; ARC</a>
+        </div>
+        <div class="tut-sidebar-section" id="reference">
+          <div class="tut-sidebar-group-label">Reference</div>
+          <a class="tut-lesson-link" href="#" onclick="showLesson('cheatsheet', this)">Cheat Sheet</a>
+          <a class="tut-lesson-link" href="#" onclick="showLesson('operators', this)">Operators</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ── Main content ── -->
+    <main class="tut-main" id="tutMain">
+      <div class="tut-content" id="lessonContent">
+        <!-- Content injected by JS -->
+      </div>
+    </main>
+
+    <!-- ── Right: Try it panel ── -->
+    <aside class="tut-tryit" id="tryItPanel">
+      <div class="tut-tryit-header">
+        <span>Try It</span>
+        <button class="tryit-run-btn" onclick="runTryIt()" id="tryItRunBtn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Run
+        </button>
+      </div>
+      <textarea class="tut-tryit-editor" id="tryItEditor" spellcheck="false" placeholder="// Type Swift code here and click Run…"></textarea>
+      <div class="tut-tryit-output-label">Output</div>
+      <pre class="tut-tryit-output" id="tryItOutput"></pre>
+    </aside>
+  </div>
+
+  <script src="js/lessons.js"></script>
+  <script src="js/tutorial.js"></script>
+</body>
+</html>

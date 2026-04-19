@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SwiftLearn – Learn & Run Swift in Your Browser</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/home.css" />
+</head>
+<body class="home-body">
+
+  <!-- Top nav -->
+  <header class="home-header">
+    <nav class="home-nav">
+      <a href="tutorial.html" class="nav-link">Tutorials</a>
+      <a href="playground.html" class="nav-link">Playground</a>
+      <a href="tutorial.html?topic=cheatsheet" class="nav-link">Reference</a>
+    </nav>
+  </header>
+
+  <!-- Hero / Search -->
+  <main class="home-main">
+    <div class="hero">
+
+      <!-- Brand -->
+      <div class="brand">
+        <svg class="swift-logo" viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#F05138"/>
+              <stop offset="100%" style="stop-color:#D4432C"/>
+            </linearGradient>
+          </defs>
+          <rect width="88" height="88" rx="20" fill="url(#sg)"/>
+          <path d="M70 55.2c.3-.5.6-1.1.8-1.6 2.4-6.2.9-13.5-3.8-18.5 1.5 4.6.7 9.5-2 13.4C57.7 38 50 28.5 40.5 22c7.5 8.3 11.2 20.2 8.6 30.7-.2.6-.3 1.2-.5 1.8-.2-.2-.5-.3-.7-.5-4.5-3.7-9.5-8.8-13-15.2-2 4.9-2.1 10.5 0 15.5 2.4 5.7 7 10.2 12.8 12.6-3.5 2-7.5 2.8-11.5 2.3-3.5-.4-6.8-1.8-9.6-3.8 3.5 4.7 8.7 7.9 14.6 8.8 7.2 1.2 14.7-1.5 19.4-7 .4-.5.8-1 1.1-1.6 3-.5 5.8-1.7 8.3-3.4z" fill="white"/>
+        </svg>
+
+        <h1 class="brand-name">
+          <span class="brand-s">S</span><span
+            class="brand-w">w</span><span
+            class="brand-i">i</span><span
+            class="brand-f">f</span><span
+            class="brand-t">t</span><span
+            class="brand-learn">Learn</span>
+        </h1>
+        <p class="brand-tagline">Learn Swift. Write code. Share instantly.</p>
+      </div>
+
+      <!-- Search bar -->
+      <div class="search-container">
+        <form class="search-form" onsubmit="handleSearch(event)">
+          <div class="search-bar">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input
+              id="searchInput"
+              type="text"
+              class="search-input"
+              placeholder="Search Swift topics…"
+              autocomplete="off"
+              oninput="handleSearchInput(this.value)"
+            />
+            <button type="button" class="search-clear" id="clearBtn" onclick="clearSearch()" style="display:none">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <ul class="autocomplete" id="autocomplete"></ul>
+        </form>
+
+        <div class="search-buttons">
+          <button class="btn-primary" onclick="window.location='tutorial.html'">Start Learning</button>
+          <button class="btn-secondary" onclick="window.location='playground.html'">Open Playground</button>
+        </div>
+      </div>
+
+      <!-- Quick topic chips -->
+      <div class="topic-chips">
+        <span class="chip-label">Popular:</span>
+        <a class="chip" href="tutorial.html?topic=variables">Variables</a>
+        <a class="chip" href="tutorial.html?topic=functions">Functions</a>
+        <a class="chip" href="tutorial.html?topic=optionals">Optionals</a>
+        <a class="chip" href="tutorial.html?topic=classes">Classes</a>
+        <a class="chip" href="tutorial.html?topic=protocols">Protocols</a>
+        <a class="chip" href="tutorial.html?topic=closures">Closures</a>
+        <a class="chip" href="tutorial.html?topic=error">Error Handling</a>
+      </div>
+    </div>
+
+    <!-- Feature cards -->
+    <section class="features">
+      <div class="feature-card" onclick="window.location='playground.html'">
+        <div class="feature-icon" style="background:#fce8e6">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#EA4335" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        </div>
+        <h3>Swift Playground</h3>
+        <p>A full VS Code-like editor for Swift. Write, run, and share code with a single link — no installation needed.</p>
+        <span class="feature-link">Open playground →</span>
+      </div>
+
+      <div class="feature-card" onclick="window.location='tutorial.html'">
+        <div class="feature-icon" style="background:#e8f0fe">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#4285F4" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </div>
+        <h3>Interactive Tutorials</h3>
+        <p>Step-by-step Swift lessons from basics to advanced. Each lesson has a built-in editor to practice as you learn.</p>
+        <span class="feature-link">Browse tutorials →</span>
+      </div>
+
+      <div class="feature-card" onclick="window.location='tutorial.html?topic=cheatsheet'">
+        <div class="feature-icon" style="background:#e6f4ea">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#34A853" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <h3>Cheat Sheet</h3>
+        <p>All the Swift syntax you need in one place. Bookmark it and come back whenever you need a quick reminder.</p>
+        <span class="feature-link">View cheat sheet →</span>
+      </div>
+
+      <div class="feature-card" onclick="sharePlayground()">
+        <div class="feature-icon" style="background:#fef7e0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#FBBC04" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        </div>
+        <h3>Share Code Links</h3>
+        <p>Click <strong>Share</strong> in the playground to generate a URL that encodes your code. Send it to anyone.</p>
+        <span class="feature-link">Try sharing →</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="home-footer">
+    <p>SwiftLearn &nbsp;·&nbsp; Powered by <a href="https://wandbox.org" target="_blank">Wandbox</a> &amp; <a href="https://microsoft.github.io/monaco-editor/" target="_blank">Monaco Editor</a> &nbsp;·&nbsp; <a href="https://swift.org" target="_blank">swift.org</a></p>
+  </footer>
+
+  <script>
+    const topics = [
+      "Variables and Constants","Data Types","String Interpolation",
+      "Optionals","Operators","Control Flow","Loops","Functions",
+      "Closures","Classes","Structs","Enums","Protocols","Extensions",
+      "Error Handling","Generics","Collections","Arrays","Dictionaries",
+      "Sets","Type Casting","Memory Management","Concurrency","Async Await"
+    ];
+    const topicMap = {
+      "Variables and Constants":"variables","Data Types":"types",
+      "Optionals":"optionals","Control Flow":"ifelse",
+      "Functions":"functions","Closures":"closures","Classes":"classes",
+      "Structs":"structs","Enums":"enums","Protocols":"protocols",
+      "Error Handling":"error","Generics":"generics",
+      "Arrays":"arrays","Dictionaries":"dictionaries","Loops":"loops"
+    };
+
+    function handleSearchInput(val) {
+      document.getElementById('clearBtn').style.display = val ? 'flex' : 'none';
+      const ac = document.getElementById('autocomplete');
+      if (!val.trim()) { ac.innerHTML=''; ac.style.display='none'; return; }
+      const matches = topics.filter(t => t.toLowerCase().includes(val.toLowerCase())).slice(0,6);
+      if (!matches.length) { ac.innerHTML=''; ac.style.display='none'; return; }
+      ac.innerHTML = matches.map(m => `<li onclick="selectTopic('${m}')">${hl(m,val)}</li>`).join('');
+      ac.style.display = 'block';
+    }
+    function hl(text, q) {
+      const i = text.toLowerCase().indexOf(q.toLowerCase());
+      if (i === -1) return text;
+      return text.slice(0,i)+'<strong>'+text.slice(i,i+q.length)+'</strong>'+text.slice(i+q.length);
+    }
+    function selectTopic(name) {
+      document.getElementById('searchInput').value = name;
+      document.getElementById('autocomplete').style.display = 'none';
+      const key = topicMap[name] || name.toLowerCase().replace(/ /g,'-');
+      window.location = `tutorial.html?topic=${key}`;
+    }
+    function handleSearch(e) {
+      e.preventDefault();
+      const val = document.getElementById('searchInput').value.trim();
+      if (!val) return window.location='tutorial.html';
+      window.location = `tutorial.html?topic=${val.toLowerCase().replace(/ /g,'-')}`;
+    }
+    function clearSearch() {
+      document.getElementById('searchInput').value='';
+      document.getElementById('clearBtn').style.display='none';
+      document.getElementById('autocomplete').innerHTML='';
+      document.getElementById('autocomplete').style.display='none';
+      document.getElementById('searchInput').focus();
+    }
+    function sharePlayground() {
+      const code = `// SwiftLearn – Share this with anyone!\nprint("Hello from SwiftLearn! 🚀")`;
+      const encoded = btoa(unescape(encodeURIComponent(code)));
+      window.location = `playground.html?code=${encoded}`;
+    }
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.search-container'))
+        document.getElementById('autocomplete').style.display='none';
+    });
+  </script>
+</body>
+</html>
