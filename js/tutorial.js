@@ -101,13 +101,28 @@ async function runTryIt() {
   output.textContent = '';
 
   try {
-    const resp = await fetch('https://wandbox.org/api/compile.json', {
+    const resp = await fetch('https://godbolt.org/api/compiler/swift510/compile', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code, compiler: 'swift-5.10', options: '' }),
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        source: code,
+        options: {
+          userArguments: '',
+          executeParameters: { args: [], stdin: '' },
+          compilerOptions: { executorRequest: true },
+          filters: { execute: true },
+          tools: [],
+          libraries: [],
+        },
+        lang: 'swift',
+        allowStoreCodeDebug: true,
+      }),
     });
     const data = await resp.json();
-    output.textContent = (data.program_output || '').trim() || (data.compiler_error || '(no output)');
+    const stdout = (data.stdout || []).map(l => l.text).join('\n').trim();
+    const stderr = (data.stderr || []).map(l => l.text).join('\n').trim();
+    const buildErr = (data.buildResult?.stderr || []).map(l => l.text).join('\n').trim();
+    output.textContent = stdout || stderr || buildErr || '(no output)';
   } catch (e) {
     output.textContent = '⚠ Could not reach compiler. Check your internet connection.';
   } finally {

@@ -69,7 +69,7 @@ require(['vs/editor/editor.main'], () => {
   setActiveSnippet(document.querySelector('.snippet-item'));
 });
 
-/* ── Run code via Wandbox API ── */
+/* ── Run code via Godbolt Compiler Explorer API ── */
 async function runCode() {
   const btn = document.getElementById('runBtn');
   const outputPane = document.getElementById('outputPane');
@@ -78,47 +78,59 @@ async function runCode() {
   if (!editor) return;
 
   const code = editor.getValue();
-  const version = document.getElementById('swiftVersion').value;
+  const compilerId = document.getElementById('swiftVersion').value;
 
-  // Show running state
   btn.disabled = true;
   btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Running…`;
   document.getElementById('statusMsg').textContent = 'Running…';
 
   switchToTab('output');
-  outputPane.textContent = '';
   outputPane.className = 'pg-output-pre running';
   outputPane.textContent = '// Running Swift code…\n';
 
   try {
-    const resp = await fetch('https://wandbox.org/api/compile.json', {
+    const resp = await fetch(`https://godbolt.org/api/compiler/${compilerId}/compile`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code, compiler: version, options: '' }),
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        source: code,
+        options: {
+          userArguments: '',
+          executeParameters: { args: [], stdin: '' },
+          compilerOptions: { executorRequest: true },
+          filters: { execute: true },
+          tools: [],
+          libraries: [],
+        },
+        lang: 'swift',
+        allowStoreCodeDebug: true,
+      }),
     });
 
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
 
     const data = await resp.json();
+    const exitCode = data.code ?? '?';
 
-    const stdout = (data.program_output || '').trim();
-    const stderr = (data.compiler_error || data.program_error || '').trim();
-    const exitCode = data.status ?? '?';
+    const stdout = (data.stdout || []).map(l => l.text).join('\n').trim();
+    const stderr = (data.stderr || []).map(l => l.text).join('\n').trim();
+    const buildErr = (data.buildResult?.stderr || []).map(l => l.text).join('\n').trim();
+    const allErrors = [stderr, buildErr].filter(Boolean).join('\n').trim();
 
     outputPane.className = 'pg-output-pre';
-    outputPane.textContent = stdout || '(no output)';
+    outputPane.textContent = stdout || (allErrors ? '' : '(no output)');
 
-    errorsPane.textContent = stderr || '(no errors)';
+    errorsPane.textContent = allErrors || '(no errors)';
 
-    if (stderr && !stdout) {
+    if (allErrors && !stdout) {
       switchToTab('errors');
-      setStatus(`Exit ${exitCode} — errors`, 'error');
+      setStatus(`Exit ${exitCode} — compile errors`, 'error');
     } else {
-      setStatus(`Exit ${exitCode} — done`, exitCode === '0' ? 'ok' : 'warn');
+      setStatus(`Exit ${exitCode} — done`, exitCode === 0 ? 'ok' : 'warn');
     }
   } catch (err) {
     outputPane.className = 'pg-output-pre error-text';
-    outputPane.textContent = `⚠ Could not reach the Swift compiler.\n\n${err.message}\n\nTip: Check your internet connection.`;
+    outputPane.textContent = `⚠ Could not reach the Swift compiler.\n\n${err.message}\n\nTip: Check your internet connection or try again shortly.`;
     setStatus('Compiler unreachable', 'error');
   } finally {
     btn.disabled = false;
