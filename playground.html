@@ -55,44 +55,67 @@
   <!-- ── Layout: sidebar + editor + output ── -->
   <div class="pg-layout">
 
-    <!-- Sidebar (snippets) -->
+    <!-- Sidebar (Explorer) -->
     <aside class="pg-sidebar" id="sidebar">
+
+      <!-- Explorer header -->
       <div class="pg-sidebar-header">
-        <span>SNIPPETS</span>
-        <button class="sidebar-toggle-btn" onclick="toggleSidebar()" title="Collapse">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
-        </button>
+        <span>EXPLORER</span>
+        <div class="sidebar-header-btns">
+          <button class="sidebar-icon-btn" onclick="expAddProject()" title="New project">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/>
+            </svg>
+          </button>
+          <button class="sidebar-toggle-btn" onclick="toggleSidebar()" title="Collapse">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+        </div>
       </div>
-      <ul class="snippet-list" id="snippetList">
-        <li class="snippet-group-label">Basics</li>
-        <li class="snippet-item active" onclick="loadSnippet('hello')">Hello, World!</li>
-        <li class="snippet-item" onclick="loadSnippet('variables')">Variables &amp; Constants</li>
-        <li class="snippet-item" onclick="loadSnippet('strings')">Strings</li>
-        <li class="snippet-item" onclick="loadSnippet('optionals')">Optionals</li>
-        <li class="snippet-group-label">Control Flow</li>
-        <li class="snippet-item" onclick="loadSnippet('ifelse')">If / Else</li>
-        <li class="snippet-item" onclick="loadSnippet('loops')">Loops</li>
-        <li class="snippet-item" onclick="loadSnippet('switch')">Switch</li>
-        <li class="snippet-group-label">Functions</li>
-        <li class="snippet-item" onclick="loadSnippet('functions')">Functions</li>
-        <li class="snippet-item" onclick="loadSnippet('closures')">Closures</li>
-        <li class="snippet-group-label">Types</li>
-        <li class="snippet-item" onclick="loadSnippet('structs')">Structs</li>
-        <li class="snippet-item" onclick="loadSnippet('classes')">Classes</li>
-        <li class="snippet-item" onclick="loadSnippet('enums')">Enums</li>
-        <li class="snippet-item" onclick="loadSnippet('protocols')">Protocols</li>
-        <li class="snippet-group-label">Collections</li>
-        <li class="snippet-item" onclick="loadSnippet('arrays')">Arrays</li>
-        <li class="snippet-item" onclick="loadSnippet('dictionaries')">Dictionaries</li>
-        <li class="snippet-group-label">Advanced</li>
-        <li class="snippet-item" onclick="loadSnippet('generics')">Generics</li>
-        <li class="snippet-item" onclick="loadSnippet('error')">Error Handling</li>
-        <li class="snippet-item" onclick="loadSnippet('async')">Async / Await</li>
-      </ul>
+
+      <!-- Projects list (rendered by JS) -->
+      <div id="projectsList" class="projects-list"></div>
+
+      <!-- Snippets (collapsible) -->
+      <div class="snippets-section">
+        <div class="snippets-section-header" onclick="toggleSnippetsSection(this)">
+          <svg class="exp-arrow open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 18l6-6-6-6"/>
+          </svg>
+          <span>SNIPPETS</span>
+        </div>
+        <ul class="snippet-list" id="snippetList">
+          <li class="snippet-group-label">Basics</li>
+          <li class="snippet-item" onclick="loadSnippet('hello')">Hello, World!</li>
+          <li class="snippet-item" onclick="loadSnippet('variables')">Variables &amp; Constants</li>
+          <li class="snippet-item" onclick="loadSnippet('strings')">Strings</li>
+          <li class="snippet-item" onclick="loadSnippet('optionals')">Optionals</li>
+          <li class="snippet-group-label">Control Flow</li>
+          <li class="snippet-item" onclick="loadSnippet('ifelse')">If / Else</li>
+          <li class="snippet-item" onclick="loadSnippet('loops')">Loops</li>
+          <li class="snippet-item" onclick="loadSnippet('switch')">Switch</li>
+          <li class="snippet-group-label">Functions</li>
+          <li class="snippet-item" onclick="loadSnippet('functions')">Functions</li>
+          <li class="snippet-item" onclick="loadSnippet('closures')">Closures</li>
+          <li class="snippet-group-label">Types</li>
+          <li class="snippet-item" onclick="loadSnippet('structs')">Structs</li>
+          <li class="snippet-item" onclick="loadSnippet('classes')">Classes</li>
+          <li class="snippet-item" onclick="loadSnippet('enums')">Enums</li>
+          <li class="snippet-item" onclick="loadSnippet('protocols')">Protocols</li>
+          <li class="snippet-group-label">Collections</li>
+          <li class="snippet-item" onclick="loadSnippet('arrays')">Arrays</li>
+          <li class="snippet-item" onclick="loadSnippet('dictionaries')">Dictionaries</li>
+          <li class="snippet-group-label">Advanced</li>
+          <li class="snippet-item" onclick="loadSnippet('generics')">Generics</li>
+          <li class="snippet-item" onclick="loadSnippet('error')">Error Handling</li>
+          <li class="snippet-item" onclick="loadSnippet('async')">Async / Await</li>
+        </ul>
+      </div>
     </aside>
 
     <!-- Collapsed sidebar tab -->
-    <button class="pg-sidebar-collapsed" id="sidebarCollapsed" onclick="toggleSidebar()" style="display:none" title="Expand snippets">
+    <button class="pg-sidebar-collapsed" id="sidebarCollapsed" onclick="toggleSidebar()" style="display:none" title="Expand explorer">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
     </button>
 
@@ -149,6 +172,7 @@
   <!-- Monaco Editor loader -->
   <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs/loader.js"></script>
   <script src="js/snippets.js"></script>
+  <script src="js/projects.js"></script>
   <script src="js/playground.js"></script>
 </body>
 </html>

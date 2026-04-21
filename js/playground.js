@@ -1,11 +1,10 @@
 /* ── Monaco editor instance ── */
 let editor = null;
-let currentSnippetEl = null;
+let _saveTimer = null;
 
 require.config({ paths: { vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs' } });
 
 require(['vs/editor/editor.main'], () => {
-  // Register custom Swift theme
   monaco.editor.defineTheme('swift-dark', {
     base: 'vs-dark',
     inherit: true,
@@ -30,10 +29,12 @@ require(['vs/editor/editor.main'], () => {
     }
   });
 
-  const savedCode = loadSharedCode() || SNIPPETS.hello;
+  // Load from URL share param, or fall back to active project file
+  const sharedCode = loadSharedCode();
+  const initialCode = sharedCode || (pm.getActiveFile()?.content ?? SNIPPETS.hello);
 
-  editor = monaco.editor.create(document.getElementById('monacoContainer'), {
-    value: savedCode,
+  window.editor = editor = monaco.editor.create(document.getElementById('monacoContainer'), {
+    value: initialCode,
     language: 'swift',
     theme: 'swift-dark',
     fontSize: 14,
@@ -56,17 +57,39 @@ require(['vs/editor/editor.main'], () => {
     suggest: { snippetsPreventQuickSuggestions: false },
   });
 
-  // Update status bar cursor position
+  // Status bar cursor
   editor.onDidChangeCursorPosition(e => {
     document.getElementById('statusCursor').textContent =
       `Ln ${e.position.lineNumber}, Col ${e.position.column}`;
   });
 
+  // Auto-save to project manager (debounced 600ms)
+  editor.onDidChangeModelContent(() => {
+    clearTimeout(_saveTimer);
+    _saveTimer = setTimeout(() => pm.saveContent(editor.getValue()), 600);
+  });
+
   // Cmd/Ctrl+Enter to run
   editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, runCode);
 
-  // Mark first snippet as active
-  setActiveSnippet(document.querySelector('.snippet-item'));
+  // Filename label rename → update active file
+  const fnLabel = document.getElementById('filenameLabel');
+  if (fnLabel) {
+    fnLabel.addEventListener('blur', () => {
+      const name = fnLabel.textContent.trim();
+      const { activeProjectId: pid, activeFileId: fid } = pm.data;
+      if (pid && fid && name) {
+        pm.renameFile(pid, fid, name);
+        updateFilenameLabel(); // normalize (.swift suffix)
+        renderExplorer();
+      }
+    });
+    fnLabel.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fnLabel.blur(); } });
+  }
+
+  // Render explorer and set filename
+  renderExplorer();
+  updateFilenameLabel();
 });
 
 /* ── Run code via Godbolt Compiler Explorer API ── */
@@ -111,7 +134,6 @@ async function runCode() {
 
     const data = await resp.json();
     const exitCode = data.code ?? '?';
-
     const stdout = (data.stdout || []).map(l => l.text).join('\n').trim();
     const stderr = (data.stderr || []).map(l => l.text).join('\n').trim();
     const buildErr = (data.buildResult?.stderr || []).map(l => l.text).join('\n').trim();
@@ -119,7 +141,6 @@ async function runCode() {
 
     outputPane.className = 'pg-output-pre';
     outputPane.textContent = stdout || (allErrors ? '' : '(no output)');
-
     errorsPane.textContent = allErrors || '(no errors)';
 
     if (allErrors && !stdout) {
@@ -144,7 +165,6 @@ function shareCode() {
   const code = editor.getValue();
   const encoded = btoa(unescape(encodeURIComponent(code)));
   const url = `${location.origin}${location.pathname}?code=${encoded}`;
-
   document.getElementById('shareUrl').value = url;
   document.getElementById('shareModal').classList.add('open');
 }
@@ -162,43 +182,60 @@ function copyShareUrl() {
 }
 
 function closeShareModal(e) {
-  if (e.target.id === 'shareModal') {
-    document.getElementById('shareModal').classList.remove('open');
-  }
+  if (e.target.id === 'shareModal') document.getElementById('shareModal').classList.remove('open');
 }
 
 function loadSharedCode() {
   const params = new URLSearchParams(location.search);
   const raw = params.get('code');
   if (!raw) return null;
-  try {
-    return decodeURIComponent(escape(atob(raw)));
-  } catch {
-    return null;
-  }
+  try { return decodeURIComponent(escape(atob(raw))); } catch { return null; }
 }
 
-/* ── Snippet loader ── */
+/* ── Snippet loader – opens snippet as a new file in active project ── */
 function loadSnippet(key) {
   if (!editor || !SNIPPETS[key]) return;
-  editor.setValue(SNIPPETS[key]);
-  editor.setPosition({ lineNumber: 1, column: 1 });
-  editor.revealLine(1);
 
-  // Update active state in sidebar
-  document.querySelectorAll('.snippet-item').forEach(el => el.classList.remove('active'));
-  const clicked = [...document.querySelectorAll('.snippet-item')]
-    .find(el => el.getAttribute('onclick') === `loadSnippet('${key}')`);
-  if (clicked) clicked.classList.add('active');
+  // Save current content first
+  pm.saveContent(editor.getValue());
 
-  // Clear output
+  // Map snippet key to a friendly filename
+  const nameMap = {
+    hello:'hello_world.swift', variables:'variables.swift', strings:'strings.swift',
+    optionals:'optionals.swift', ifelse:'control_flow.swift', loops:'loops.swift',
+    switch:'switch.swift', functions:'functions.swift', closures:'closures.swift',
+    structs:'structs.swift', classes:'classes.swift', enums:'enums.swift',
+    protocols:'protocols.swift', arrays:'arrays.swift', dictionaries:'dictionaries.swift',
+    generics:'generics.swift', error:'error_handling.swift', async:'async_await.swift',
+  };
+  const filename = nameMap[key] || key + '.swift';
+
+  // Add as new file in active project (or create one if none)
+  const pid = pm.data.activeProjectId;
+  if (!pid) return;
+
+  const file = pm.addFile(pid, filename);
+  if (file) {
+    // Overwrite content with snippet
+    file.content = SNIPPETS[key];
+    pm._save();
+    editor.setValue(SNIPPETS[key]);
+    editor.setPosition({ lineNumber: 1, column: 1 });
+    editor.revealLine(1);
+  }
+
+  updateFilenameLabel();
+  renderExplorer();
   clearOutput();
 }
 
-function setActiveSnippet(el) {
-  if (!el) return;
-  document.querySelectorAll('.snippet-item').forEach(e => e.classList.remove('active'));
-  el.classList.add('active');
+/* ── Snippets section collapse ── */
+function toggleSnippetsSection(headerEl) {
+  const list = headerEl.nextElementSibling;
+  const arrow = headerEl.querySelector('.exp-arrow');
+  const isOpen = arrow.classList.contains('open');
+  arrow.classList.toggle('open', !isOpen);
+  list.style.display = isOpen ? 'none' : '';
 }
 
 /* ── Output tabs ── */
@@ -212,13 +249,9 @@ function switchToTab(tab) {
   document.getElementById('outputPane').classList.toggle('hidden', tab !== 'output');
   document.getElementById('errorsPane').classList.toggle('hidden', tab !== 'errors');
   document.querySelectorAll('.pg-tab').forEach(t => {
-    if (t.textContent.toLowerCase() === tab ||
-        (t.textContent === 'Output' && tab === 'output') ||
-        (t.textContent === 'Errors' && tab === 'errors')) {
-      t.classList.add('active');
-    } else {
-      t.classList.remove('active');
-    }
+    const matches = (t.textContent === 'Output' && tab === 'output') ||
+                    (t.textContent === 'Errors' && tab === 'errors');
+    t.classList.toggle('active', matches);
   });
 }
 
@@ -239,8 +272,7 @@ function setStatus(msg, type) {
 function toggleSidebar() {
   const sidebar = document.getElementById('sidebar');
   const collapsed = document.getElementById('sidebarCollapsed');
-  const isOpen = !sidebar.classList.contains('collapsed');
-  sidebar.classList.toggle('collapsed', isOpen);
+  const isOpen = sidebar.style.display !== 'none';
   sidebar.style.display = isOpen ? 'none' : '';
   collapsed.style.display = isOpen ? 'flex' : 'none';
 }
@@ -266,7 +298,6 @@ function showToast(msg) {
     document.addEventListener('mousemove', onMove);
     document.addEventListener('mouseup', onUp);
   });
-
   function onMove(e) {
     const dx = startX - e.clientX;
     const newW = Math.max(200, Math.min(startWidth + dx, window.innerWidth * 0.6));
